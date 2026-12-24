@@ -9,8 +9,8 @@
 - [x] Unit and browser tests; one live AI drill verified
 
 ## Needs a check with your accounts
-- [ ] openCaselist sign-in with a real Tabroom account (tested against mocks and the public API spec only)
-- [ ] Extension loaded in your own Chrome (not exercised by automated tests)
+- [ ] openCaselist with a real Tabroom account (bad-password path checked live; extension path tested with stand-in wiki data)
+- [ ] Extension in your own Chrome (automated test covers it in Chromium)
 - [ ] Real microphone transcription (automated tests use a fake mic with no speech)
 
 ## Later, if wanted

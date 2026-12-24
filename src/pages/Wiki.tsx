@@ -22,7 +22,11 @@ export default function Wiki({ lookup }: { lookup?: boolean }) {
     const slug = pf.some(x => x.slug === s.caselist) || !pf.length ? s.caselist : pf[0].slug
     setSettings({ caselist: slug }); setSchools(await oc.schools(slug))
   })
-  useEffect(() => { const f = () => setBridge(true); window.addEventListener('outweigh-bridge', f); return () => window.removeEventListener('outweigh-bridge', f) }, [])
+  useEffect(() => {
+    const f = () => setBridge(hasBridge()); window.addEventListener('outweigh-bridge', f)
+    f() // the extension may have answered between first render and this subscription
+    return () => window.removeEventListener('outweigh-bridge', f)
+  }, [])
   useEffect(() => { oc.caselists().then(() => connect()).catch(e => { if (!(e instanceof OCError)) throw e }) }, [bridge])
   const pickSchool = (name: string) => task.run(async () => { setSchool(name); setTeam(''); setRounds(null); setTeams(await oc.teams(s.caselist, name)) })
   const pickTeam = (name: string) => task.run(async () => { setTeam(name); const [r, c] = await Promise.all([oc.rounds(s.caselist, school, name), oc.cites(s.caselist, school, name)]); setRounds(r); setCites(c) })
