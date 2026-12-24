@@ -7,7 +7,7 @@ Browser (React + TypeScript SPA on GitHub Pages)
  ├─ IndexedDB (Dexie)    cards, cases/blocks, versions, flows, practice + audio, tournaments, judges
  ├─ localStorage         settings, API key, AI usage meter
  ├─ api.anthropic.com    direct, with your own key
- └─ api.opencaselist.com direct (cookie) or through the extension
+ └─ api.opencaselist.com direct (cookie) or through your own relay
 ```
 
 ## Decisions (and where they differ from the original brief)
@@ -24,7 +24,7 @@ Browser (React + TypeScript SPA on GitHub Pages)
 ## Layout
 - `src/lib/` pure logic: `ai`, `judging`, `opencaselist` (adapter), `search`, `cards`, `files`, `flow`, `breaks`, `bracket`, `timer`
 - `src/pages/` one file per screen; `src/components/` editor, clocks, recorder, verdict
-- `extension/` Manifest V3 card cutter and read-only wiki bridge
+- `extension/` Manifest V3 card cutter; `relay/` optional wiki relay
 - `tests/unit`, `tests/e2e`
 
 ## AI layer (`src/lib/ai.ts`)

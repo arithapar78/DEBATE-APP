@@ -1,6 +1,7 @@
 import { db, TABLES } from '../db'
 import { FileButton, Page, useTask } from '../components/ui'
-import { MODELS } from '../config'
+import { BRAND, MODELS } from '../config'
+import { oc, validRelay } from '../lib/opencaselist'
 import { ask, usage } from '../lib/ai'
 import { setSettings, useSettings, type Settings } from '../lib/settings'
 import { day, download } from '../lib/util'
@@ -46,9 +47,15 @@ export default function SettingsPage() {
         <label className="col small">Shorthand (short=long, one per line; expands on space)<textarea rows={8} value={s.shorthand} onChange={e => setSettings({ shorthand: e.target.value })} /></label>
       </div>
       <div className="panel col"><h2>Browser extension</h2>
-        <p className="muted small">Cuts cards on article pages and lets this site read openCaselist with your normal wiki sign-in.</p>
+        <p className="muted small">Cuts cards straight from article pages. Not needed for openCaselist.</p>
         <a className="btn" href="./outweigh-extension.zip" download>Download extension</a>
         <ol className="small" style={{ paddingLeft: 18 }}><li>Unzip it somewhere permanent.</li><li>Open chrome://extensions.</li><li>Turn on Developer mode.</li><li>Load unpacked, choose the folder.</li><li>Reload this page.</li></ol>
+      </div>
+      <div className="panel col"><h2>openCaselist relay</h2>
+        <p className="muted small">Only needed if Connect says your browser blocked the cookie. Create a free Cloudflare Worker, paste in <a href={`${BRAND.repo}/blob/claude/sleepy-hopper-kszhwt/relay/worker.js`} target="_blank" rel="noreferrer">worker.js</a>, deploy, and put its address here. Your login passes through your own Worker and is not stored there.</p>
+        <label className="col small">Relay address<input type="url" placeholder="https://name.account.workers.dev" value={s.wikiRelay} onChange={e => setSettings({ wikiRelay: e.target.value.trim() })} /></label>
+        {s.wikiRelay && !validRelay(s.wikiRelay) && <p className="warn small">Use the https://….workers.dev address.</p>}
+        <button onClick={() => task.run(async () => { oc.disconnect(); return 'Signed out of the relay session.' })}>Sign out of wiki</button>
       </div>
       <div className="panel col"><h2>Your data</h2>
         <p className="muted small">Everything lives in this browser. Back it up: clearing site data erases it.</p>

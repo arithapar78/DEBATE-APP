@@ -1,4 +1,5 @@
 /** openCaselist adapter. On-demand reads only (no bulk crawling), using the user's own Tabroom-backed login. */
+import { getSettings } from './settings'
 const API = 'https://api.opencaselist.com/v1'
 export interface Caselist { slug: string; name: string; event: string; year: number }
 export interface School { name: string; displayName?: string; state?: string }
@@ -8,38 +9,22 @@ export interface Cite { cite_id: number; round_id: number; title?: string; cites
 export interface Hit { id?: number; shard?: string; content?: string; path: string }
 export class OCError extends Error { constructor(msg: string, public needsLogin = false) { super(msg) } }
 
-let bridge = false
-export const hasBridge = () => bridge
-const pending = new Map<string, (r: { status: number; body: string; base64?: boolean }) => void>()
-if (typeof window !== 'undefined') {
-  window.addEventListener('message', e => {
-    if (e.source !== window || e.origin !== location.origin || e.data?.source !== 'outweigh-ext') return
-    if (e.data.type === 'ready') { bridge = true; window.dispatchEvent(new Event('outweigh-bridge')) }
-    if (e.data.type === 'oc-result') { pending.get(e.data.id)?.(e.data); pending.delete(e.data.id) }
-  })
-  window.postMessage({ source: 'outweigh-app', type: 'ping' }, location.origin)
-}
-function viaBridge(path: string) {
-  return new Promise<{ status: number; body: string; base64?: boolean }>((res, rej) => {
-    const id = crypto.randomUUID()
-    pending.set(id, res)
-    setTimeout(() => { if (pending.delete(id)) rej(new OCError('The browser extension did not answer. Reload the page and try again.')) }, 30000)
-    window.postMessage({ source: 'outweigh-app', type: 'oc', id, path }, location.origin)
-  })
-}
+const TOKEN = 'outweigh.wikiToken'
+/** Optional user-owned relay (relay/worker.js). Only workers.dev over HTTPS, matching the page's security policy. */
+export const validRelay = (u: string) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev\/?$/i.test(u)
+const relay = () => { const u = getSettings().wikiRelay.trim(); return validRelay(u) ? u.replace(/\/$/, '') : '' }
 function fail(status: number): never {
-  if (status === 401 || status === 403) throw new OCError('Not signed in to openCaselist. Connect below, or sign in on opencaselist.com with the extension installed.', true)
+  if (status === 401 || status === 403) throw new OCError('Not signed in to openCaselist. Connect with your Tabroom login.', true)
   if (status === 429) throw new OCError('openCaselist rate limit hit. Wait a minute.')
   throw new OCError(`openCaselist returned an error (${status}).`)
 }
 async function get(path: string): Promise<Response> {
-  if (bridge) {
-    const r = await viaBridge(path)
-    if (r.status >= 400) fail(r.status)
-    return new Response(r.base64 ? Uint8Array.from(atob(r.body), c => c.charCodeAt(0)) : r.body)
-  }
+  const via = relay(); const token = localStorage.getItem(TOKEN)
   let r: Response
-  try { r = await fetch(`${API}/${path}`, { credentials: 'include' }) } catch { throw new OCError('Could not reach openCaselist.') }
+  try {
+    r = via ? await fetch(`${via}/${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} })
+      : await fetch(`${API}/${path}`, { credentials: 'include' })
+  } catch { throw new OCError(via ? 'Could not reach your relay.' : 'Could not reach openCaselist.') }
   if (!r.ok) fail(r.status)
   return r
 }
@@ -47,16 +32,19 @@ const json = async <T>(path: string) => (await get(path)).json() as Promise<T>
 const e = encodeURIComponent
 export const oc = {
   async login(username: string, password: string) {
+    const via = relay()
     let r: Response
-    try { r = await fetch(`${API}/login`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password, remember: true }) }) }
-    catch { throw new OCError('Could not reach openCaselist.') }
+    try { r = await fetch(`${via || API}/login`, { method: 'POST', credentials: via ? 'omit' : 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password, remember: true }) }) }
+    catch { throw new OCError(via ? 'Could not reach your relay.' : 'Could not reach openCaselist.') }
     if (r.status === 401) throw new OCError('Wrong Tabroom username or password.')
     if (!r.ok) fail(r.status)
+    if (via) localStorage.setItem(TOKEN, ((await r.json()) as { token: string }).token)
     try { await oc.caselists() } catch (x) {
-      if (x instanceof OCError && x.needsLogin) throw new OCError('Your password was accepted, but this browser blocked openCaselist\'s cross-site cookie. Install the Outweigh extension (Settings) and sign in on opencaselist.com instead, or download files there and drag them in.')
+      if (x instanceof OCError && x.needsLogin && !via) throw new OCError('Your password was accepted, but this browser blocked the wiki\'s cross-site cookie. Set up the free relay under Settings, then connect again.')
       throw x
     }
   },
+  disconnect: () => localStorage.removeItem(TOKEN),
   caselists: () => json<Caselist[]>('caselists'),
   schools: (c: string) => json<School[]>(`caselists/${e(c)}/schools`),
   teams: (c: string, s: string) => json<Team[]>(`caselists/${e(c)}/schools/${e(s)}/teams`),

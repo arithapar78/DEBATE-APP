@@ -159,3 +159,19 @@ test('tournament data, breaks, bracket', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Quarterfinals' })).toBeVisible()
   await page.getByRole('button', { name: '3. DEMO Team C' }).first().click()
 })
+
+test('wiki sign-in works through a relay', async ({ page }) => {
+  let authed = ''
+  await page.route('https://demo.me.workers.dev/**', r => {
+    const u = r.request().url(); const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+    if (u.endsWith('/login')) return r.fulfill({ status: 201, headers: h, json: { token: 'tok' } })
+    authed = r.request().headers().authorization ?? authed
+    return r.fulfill({ status: authed ? 200 : 401, headers: h, json: u.includes('/schools') ? [{ name: 'Demo', displayName: 'Demo School' }] : [{ slug: 'hspf26', name: 'HS PF' }] })
+  })
+  await page.route('https://api.opencaselist.com/**', r => r.abort())
+  await boot(page, { wikiRelay: 'https://demo.me.workers.dev' }); await page.goto('/#/wiki')
+  await page.getByLabel('Tabroom email').fill('demo@example.com'); await page.getByLabel('Tabroom password').fill('demo')
+  await page.getByRole('button', { name: 'Connect', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Demo School' })).toBeVisible()
+  expect(authed).toBe('Bearer tok')
+})

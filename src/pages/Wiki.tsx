@@ -4,13 +4,13 @@ import { addCards, db, fromParsed } from '../db'
 import { DOC_TYPES, Empty, FileButton, Page, useTask } from '../components/ui'
 import { clean, parseCards } from '../lib/cards'
 import { fileToHtml } from '../lib/files'
-import { hasBridge, oc, OCError, type Caselist, type Cite, type Hit, type Round, type School, type Team } from '../lib/opencaselist'
+import { oc, OCError, type Caselist, type Cite, type Hit, type Round, type School, type Team } from '../lib/opencaselist'
 import { uid } from '../lib/util'
 import { setSettings, useSettings } from '../lib/settings'
 
 export default function Wiki({ lookup }: { lookup?: boolean }) {
   const s = useSettings(); const nav = useNavigate(); const task = useTask()
-  const [connected, setConnected] = useState(false); const [bridge, setBridge] = useState(hasBridge())
+  const [connected, setConnected] = useState(false)
   const [login, setLogin] = useState({ u: '', p: '' })
   const [lists, setLists] = useState<Caselist[]>([]); const [schools, setSchools] = useState<School[]>([]); const [teams, setTeams] = useState<Team[]>([])
   const [school, setSchool] = useState(''); const [team, setTeam] = useState(''); const [filter, setFilter] = useState('')
@@ -22,12 +22,7 @@ export default function Wiki({ lookup }: { lookup?: boolean }) {
     const slug = pf.some(x => x.slug === s.caselist) || !pf.length ? s.caselist : pf[0].slug
     setSettings({ caselist: slug }); setSchools(await oc.schools(slug))
   })
-  useEffect(() => {
-    const f = () => setBridge(hasBridge()); window.addEventListener('outweigh-bridge', f)
-    f() // the extension may have answered between first render and this subscription
-    return () => window.removeEventListener('outweigh-bridge', f)
-  }, [])
-  useEffect(() => { oc.caselists().then(() => connect()).catch(e => { if (!(e instanceof OCError)) throw e }) }, [bridge])
+  useEffect(() => { oc.caselists().then(() => connect()).catch(e => { if (!(e instanceof OCError)) throw e }) }, [])
   const pickSchool = (name: string) => task.run(async () => { setSchool(name); setTeam(''); setRounds(null); setTeams(await oc.teams(s.caselist, name)) })
   const pickTeam = (name: string) => task.run(async () => { setTeam(name); const [r, c] = await Promise.all([oc.rounds(s.caselist, school, name), oc.cites(s.caselist, school, name)]); setRounds(r); setCites(c) })
   const openPath = (path: string, side?: string) => task.run(async () => {
@@ -47,12 +42,11 @@ export default function Wiki({ lookup }: { lookup?: boolean }) {
         {lookup && <div className="note">Shows only what teams chose to disclose publicly on the wiki. For records and pairings, use <a href="https://www.tabroom.com/index/results/ranked_list.mhtml" target="_blank" rel="noreferrer">Tabroom results</a> (needs your Tabroom login). Don&apos;t collect personal details about other students.</div>}
         {!connected && <div className="panel col">
           <h2>Connect openCaselist</h2>
-          <p className="muted small">openCaselist signs you in with your Tabroom account. The password goes only to api.opencaselist.com and is never stored. {bridge ? 'Extension detected: just sign in on opencaselist.com, then press Retry.' : 'If your browser blocks the cross-site cookie, use the extension (Settings) or download files and open them here.'}</p>
-          {!bridge && <form className="row" onSubmit={e => { e.preventDefault(); task.run(async () => { await oc.login(login.u, login.p); setLogin({ u: '', p: '' }); await connect() }) }}>
+          <p className="muted small">Sign in with your Tabroom account. Your password is never stored; it goes to openCaselist{s.wikiRelay ? ' through your own relay' : ''}.</p>
+          <form className="row" onSubmit={e => { e.preventDefault(); task.run(async () => { await oc.login(login.u, login.p); setLogin({ u: '', p: '' }); await connect() }) }}>
             <input type="email" autoComplete="username" aria-label="Tabroom email" placeholder="Tabroom email" value={login.u} onChange={e => setLogin({ ...login, u: e.target.value })} required />
             <input type="password" autoComplete="current-password" aria-label="Tabroom password" placeholder="Password" value={login.p} onChange={e => setLogin({ ...login, p: e.target.value })} required />
-            <button className="primary" disabled={task.busy}>Connect</button></form>}
-          {bridge && <button onClick={connect}>Retry</button>}
+            <button className="primary" disabled={task.busy}>Connect</button></form>
         </div>}
         {task.status}
         {file && <div className="panel col">

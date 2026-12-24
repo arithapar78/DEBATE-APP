@@ -9,16 +9,16 @@ It is a static site. All your data stays in your browser.
 ## Start
 1. Open the site, fill in the short welcome form.
 2. **Settings → Anthropic API key**, paste your key, press *Test key*. A full drill costs roughly $0.10 on the default model; a daily spend cap is on by default ($5).
-3. Get a case: **openCaselist** (connect, or download a .docx there and open it here), upload a file, or write one.
+3. Get a case: **openCaselist** (connect with your Tabroom login, or open a downloaded .docx), upload a file, or write one.
 4. **Speech Drills** → pick speech and judge (lay, flay, tech) → *Start drill*.
 
 Use Chrome or Edge for live transcription.
 
 ## openCaselist
-Three routes, in order of reliability:
-1. **Extension** (Settings → Download extension; load unpacked at `chrome://extensions`), then sign in on opencaselist.com as usual.
-2. **Connect** on the openCaselist page with your Tabroom login. Some browsers block the cross-site cookie this needs.
-3. Download a file from the wiki and press **Open downloaded file**.
+The app talks to the wiki directly; no extension involved.
+1. Press **Connect** on the openCaselist page and use your Tabroom login.
+2. If it says your browser blocked the cookie, set up the free relay: Cloudflare dashboard → Workers & Pages → create a Worker → replace its code with [`relay/worker.js`](relay/worker.js) → Deploy → paste the `https://….workers.dev` address under **Settings → openCaselist relay** → Connect again.
+3. Or download a .docx from the wiki and press **Open downloaded file**.
 
 ## Local development
 ```bash

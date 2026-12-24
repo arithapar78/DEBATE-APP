@@ -8,7 +8,7 @@ import { uid } from '../lib/util'
 const HELP: [string, string][] = [
   ['First steps', 'Set your resolution and API key in Settings. Import a .docx blockfile into the Evidence Library. Then run a drill.'],
   ['Running a drill', 'Pick a case (from the wiki, a file, or one you wrote), side, speech and judge. You get the round so far, prep time, then speak on the clock. Fix the transcript and ask for the decision.'],
-  ['openCaselist', 'Connect with your Tabroom login, or use the extension, or download a .docx from the wiki and press “Open downloaded file”.'],
+  ['openCaselist', 'Connect with your Tabroom login. If the browser blocks it, set up the relay in Settings. You can also download a .docx from the wiki and press “Open downloaded file”.'],
   ['Transcription', 'Uses the browser’s speech recognition (Chrome and Edge). Chrome processes that audio on Google servers. Elsewhere, type your speech.'],
   ['Offline', 'Once the page has loaded, flowing, timing, editing and search keep working without a connection. AI features and the wiki need the internet. Do not reload while offline.'],
   ['Partner work', 'This version is single-user. Share by exporting a flow (JSON), case (DOCX) or a full backup.'],
