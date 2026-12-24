@@ -1,4 +1,4 @@
-import{$ as e,D as t,f as n,h,l as i,q as a}from"./index-DC1RR6XX.js";var o=e(a(),1),s=e=>[...e].sort((e,t)=>t.wins-e.wins||t.speaks-e.speaks),c=e=>({2:`Finals`,4:`Semifinals`,8:`Quarterfinals`,16:`Octofinals`,32:`Double Octofinals`,64:`Triple Octofinals`})[e]??`Round of ${e}`,l=h(),u=`DEMO Team A, Demo North, 6, 57.9
+import{$ as e,D as t,f as n,h,l as i,q as a}from"./index-DwxGqExV.js";var o=e(a(),1),s=e=>[...e].sort((e,t)=>t.wins-e.wins||t.speaks-e.speaks),c=e=>({2:`Finals`,4:`Semifinals`,8:`Quarterfinals`,16:`Octofinals`,32:`Double Octofinals`,64:`Triple Octofinals`})[e]??`Round of ${e}`,l=h(),u=`DEMO Team A, Demo North, 6, 57.9
 DEMO Team B, Demo North, 5, 58.4
 DEMO Team C, Demo East, 5, 57.2
 DEMO Team D, Demo West, 4, 57.8
