@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Outweigh Cutter",
+  "version": "1.0.0",
+  "description": "Cut debate cards from articles and connect Outweigh to openCaselist.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://api.opencaselist.com/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Cut a card" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://arithapar78.github.io/DEBATE-APP/*", "http://localhost/*"], "js": ["bridge.js"], "run_at": "document_idle" }]
+}

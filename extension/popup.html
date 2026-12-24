@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{width:380px;margin:10px;font:13px system-ui;background:#0a0f1c;color:#e6ebf5}input,#body,textarea{width:100%;box-sizing:border-box;margin:3px 0;background:#101728;color:inherit;border:1px solid #222e48;border-radius:6px;padding:6px}#body{max-height:220px;overflow:auto;min-height:90px;font-family:Georgia,serif}mark{background:#1d4ed8;color:#fff}button{background:#162036;color:inherit;border:1px solid #222e48;border-radius:6px;padding:5px 10px;cursor:pointer}</style>
+<input id="tag" placeholder="Argument tag" aria-label="Argument tag">
+<input id="author" placeholder="Author" aria-label="Author">
+<input id="date" placeholder="Publication date" aria-label="Publication date">
+<input id="title" placeholder="Title" aria-label="Title">
+<input id="source" placeholder="Publication" aria-label="Publication">
+<input id="url" placeholder="URL" aria-label="URL">
+<div><button id="u"><u>Underline</u></button> <button id="h"><mark>Highlight</mark></button> <button id="b"><b>Bold</b></button></div>
+<div id="body" contenteditable="true" aria-label="Evidence"></div>
+<button id="save">Save to Outweigh</button> <button id="copy">Copy</button>
+<p id="status" role="status"></p>
+<script src="popup.js"></script>
